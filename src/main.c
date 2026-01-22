@@ -2,25 +2,58 @@
 #include <stdint.h>
 
 #include "arena.h"
+#include "config.h"
+
+
+static void print_lookup(const Config *cfg, const char *k)
+{
+    const char *v = config_get(cfg, k);
+    if (v == NULL)
+    {
+        printf("%s = <missing>\n", k);
+        return;
+    }
+
+    printf("%s = %s\n", k, v);
+}
+
 
 int main(void)
 {
-    uint8_t buf[256];
+    static uint8_t buf[64u * 1024u];
+
     Arena arena;
+    Config cfg;
 
     arena_init(&arena, buf, sizeof(buf));
+    config_init(&cfg);
 
-    void *p1 = arena_alloc(&arena, 8u, 1u);
-    void *p2 = arena_alloc(&arena, 8u, 8u);
-    void *p3 = arena_alloc(&arena, 8u, 16u);
+    printf("used before parse=%zu\n", arena_used(&arena));
 
-    printf("p1=%p\n", p1);
-    printf("p2=%p (mod 8 = %llu)\n", p2, (unsigned long long)((uintptr_t)p2 % 8u));
-    printf("p3=%p (mod 16 = %llu)\n", p3, (unsigned long long)((uintptr_t)p3 % 16u));
-    printf("used=%zu\n", arena_used(&arena));
+    if (!config_parse_file(&cfg, &arena, "tests/config_example.txt"))
+    {
+        printf("parse failed\n");
+        return 1;
+    }
+
+    printf("used after parse=%zu\n", arena_used(&arena));
+
+    print_lookup(&cfg, "host");
+    print_lookup(&cfg, "port");
+    print_lookup(&cfg, "missing_key");
 
     arena_reset(&arena);
+    config_init(&cfg);
+
     printf("used after reset=%zu\n", arena_used(&arena));
+
+    if (!config_parse_file(&cfg, &arena, "tests/config_example.txt"))
+    {
+        printf("parse failed after reset\n");
+        return 1;
+    }
+
+    printf("used after reparse=%zu\n", arena_used(&arena));
 
     return 0;
 }

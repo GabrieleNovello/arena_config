@@ -1,11 +1,12 @@
 CC      := gcc
-CFLAGS  := -std=c11 -Wall -Wextra -Wpedantic
+CFLAGS  := -std=c11 -Wall -Wextra -Wpedantic -Werror
 CPPFLAGS:= -Iinclude
 LDFLAGS :=
 LDLIBS  :=
 
 SRC := \
 	src/arena.c \
+	src/config.c \
 	src/main.c
 
 OBJ := $(SRC:.c=.o)
@@ -26,4 +27,4 @@ run: $(BIN)
 	.\$(BIN)
 
 clean:
-	@cmd /c "del /Q $(subst /,\,$(OBJ)) $(BIN) 2>NUL"
+	@cmd /c "del /Q $(subst /,\,$(OBJ)) $(BIN)

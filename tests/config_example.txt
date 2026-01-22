@@ -1,0 +1,14 @@
+# Example config
+
+host = localhost
+port = 6379
+
+# whitespace + empty value
+empty_value =
+
+# duplicate key (last wins)
+port = 6380
+
+# ignored lines
+no_equals_here
+=bad
