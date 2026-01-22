@@ -1,0 +1,11 @@
+# binaries
+*.exe
+*.o
+
+# build artifacts
+arena_config
+
+# editor / OS noise
+.vscode/
+*.swp
+*.tmp
